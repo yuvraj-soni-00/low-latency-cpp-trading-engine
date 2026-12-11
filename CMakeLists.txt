@@ -55,11 +55,15 @@ FetchContent_MakeAvailable(googletest)
 # Reusable library setup
 add_library(trading_core STATIC
     src/order_book.cpp
+    src/simulator/command_parser.cpp
     src/matching_engine.cpp
+    src/simulator/order_flow_generator.cpp
+    src/simulator/simulation_runner.cpp
 )
 target_include_directories(trading_core
     PUBLIC
         ${PROJECT_SOURCE_DIR}/include
+        ${PROJECT_SOURCE_DIR}/include/simulator
 )
 
 # Main application setup
@@ -87,7 +91,7 @@ target_link_libraries(order_book_tests
 include(GoogleTest)
 gtest_discover_tests(
     order_book_tests
-    PROPERTIES LABELS "unit"    
+    PROPERTIES LABELS "unit"
 )
 
 
@@ -102,6 +106,50 @@ target_link_libraries(matching_engine_tests
 include(GoogleTest)
 gtest_discover_tests(
     matching_engine_tests
+    PROPERTIES LABELS "integration"
+)
+
+add_executable(command_parser_tests
+    test/command_parser_tests.cpp
+)
+target_link_libraries(command_parser_tests
+    PRIVATE
+    trading_core
+    GTest::gtest_main
+)
+include(GoogleTest)
+gtest_discover_tests(
+    command_parser_tests
+    PROPERTIES LABELS "unit"
+)
+
+
+add_executable(order_flow_generator_tests
+    test/order_flow_generator_tests.cpp
+)
+
+target_link_libraries(order_flow_generator_tests
+    PRIVATE
+    trading_core
+    GTest::gtest_main
+)
+
+gtest_discover_tests(
+    order_flow_generator_tests
+    PROPERTIES LABELS "unit"
+)
+
+add_executable(simulation_runner_tests
+    test/simulation_runner_tests.cpp
+)
+
+target_link_libraries(simulation_runner_tests
+    PRIVATE
+    trading_core
+    GTest::gtest_main
+)
+gtest_discover_tests(
+    simulation_runner_tests
     PROPERTIES LABELS "integration"
 )
 
