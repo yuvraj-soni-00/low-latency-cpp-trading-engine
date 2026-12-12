@@ -132,19 +132,33 @@ namespace trading::simulator{
         if(action=="SIMULATE"){
             std::string ordercount_text;
             std::string extra;
-
-            if (!(stream>>ordercount_text)) return make_error("Missing argument: Order count");
-
-            if (stream>>extra) return make_error("Too many arguments");
+            std::string reportingmode;
 
             Parseresult result;
             result.success = true;
             result.command.commandtype = Commandtype::Simulate;
+            result.command.reporting = ReportingMode::Summary;
 
+            if (!(stream>>ordercount_text)) return make_error("Missing arguments");
             std::size_t ordercount;
             if (!parse_integer(ordercount_text, ordercount)) return make_error("Invalid Order count");
             
             result.command.order_count = ordercount;
+
+            if (stream>>reportingmode){
+                for (char& ch : reportingmode){
+                    ch = static_cast<char>(
+                        std::toupper(static_cast<unsigned char>(ch))
+                    );
+                }
+                if (reportingmode=="VERBOSE"){
+                    result.command.reporting = ReportingMode::Verbose;
+                }
+                else if (reportingmode != "SUMMARY") return make_error("Invalid Reporting mode");
+            }
+
+            if (stream>>extra) return make_error("Too many arguments");
+
             return result;
         }
 

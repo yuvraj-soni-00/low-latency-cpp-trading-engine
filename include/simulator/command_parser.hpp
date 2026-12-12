@@ -3,16 +3,21 @@
 #include <cstddef>
 #include <string>
 namespace trading::simulator{
+    enum class ReportingMode{
+        Summary,
+        Verbose
+    };
     enum class Commandtype{
         PlaceOrder,
         CancelOrder,
         Help,
         Exit,
-        Simulate
+        Simulate,
     };
 
     struct Command{
         Commandtype commandtype{Commandtype::Help};
+        ReportingMode reporting{ReportingMode::Summary};
 
         Order order{};
         OrderId orderId{};

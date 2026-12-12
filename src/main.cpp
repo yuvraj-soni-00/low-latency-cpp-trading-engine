@@ -1,12 +1,11 @@
-#include <cstdio>
 #include <iostream>
-#include <limits>
 #include <string>
-#include "order_book.hpp"
 #include "matching_engine.hpp"
 #include "command_parser.hpp"
 #include "order_flow_generator.hpp"
 #include "simulation_runner.hpp"
+#include "trade_reporter.hpp"
+
 using namespace trading::simulator;
 
 constexpr std::size_t MAX_SIMULATION_ORDERS = 1'000'000;
@@ -16,6 +15,8 @@ int main(){
     OrderFlowConfig config{};
     OrderFlowGenerator generator{config};
     SimulationRunner runner{generator, engine};
+    TradeReporter report(std::cout);
+
     std::cout << "\n================================\n";
     std::cout << "     C++ TRADING SIMULATOR\n";
     std::cout << "================================\n";
@@ -38,20 +39,7 @@ int main(){
         switch(result.command.commandtype){
             case Commandtype::PlaceOrder:{
                 trading::Orderprocessingresult order_result = engine.process_order(result.command.order);
-                if (!order_result.accepted){
-                    std::cout<<"Order rejected by Engine."<<std::endl;
-                    break;
-                }
-
-                std::cout<<order_result.trades.size()<<" Trades were executed.\n\n";
-                for (auto& i : order_result.trades){
-                    std::cout<<"Trade:\n";
-                    std::cout<<"Buy Order ID: "<<i.buy_order_Id<<"\n";
-                    std::cout<<"Sell Order ID: "<<i.ask_order_Id<<"\n";
-                    std::cout<<"Execution price: "<<i.price<<"\n";
-                    std::cout<<"Quantity: "<<i.quantity<<"\n\n";
-                }
-                std::cout<<"Remaining incoming quantity: "<<order_result.remaining_quantity<<"\n\n";
+                report.report_order_result(order_result);
                 break;
             }
             case Commandtype::CancelOrder:{
@@ -69,6 +57,7 @@ int main(){
                     break;
                 }
                 SimulationResult res;
+                std::size_t s = engine.trading_history().size();
                 try {
                     res = runner.run(n);
                 }
@@ -76,18 +65,20 @@ int main(){
                     std::cout << e.what() << std::endl;
                     break;
                 }
-                std::cout<<"Simulation completed.\n";
-                std::cout<<"Total Orders: "<<res.total_orders<<"\n";
-                std::cout<<"Accepted Orders: "<<res.accepted_orders<<"\n";
-                std::cout<<"Rejected Orders: "<<res.rejected_orders<<"\n";
-                std::cout<<"Total Trades: "<<res.total_trades<<"\n";
+                std::size_t e = engine.trading_history().size();
+                
+                if (result.command.reporting == ReportingMode::Verbose) {
+                    report.report_trade_range(engine.trading_history(),s,e);
+                }
+                
+                report.report_simulation_result(res);
                 break;
             }
             case Commandtype::Help:{
                 std::cout<<"\nAvailable commands: \n";
                 std::cout<<"BUY/SELL <ID> <Price> <Quantity>\n";
                 std::cout<<"CANCEL <ID>\n";
-                std::cout<<"SIMULATE <Order_Count>\n";
+                std::cout<<"SIMULATE <Order_Count> [SUMMARY|VERBOSE]\n";
                 std::cout<<"HELP\n";
                 std::cout<<"EXIT\n"<<std::endl;
                 break;

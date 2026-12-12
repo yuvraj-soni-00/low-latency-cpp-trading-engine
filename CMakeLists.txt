@@ -59,6 +59,7 @@ add_library(trading_core STATIC
     src/matching_engine.cpp
     src/simulator/order_flow_generator.cpp
     src/simulator/simulation_runner.cpp
+    src/simulator/trade_reporter.cpp
 )
 target_include_directories(trading_core
     PUBLIC
@@ -151,6 +152,34 @@ target_link_libraries(simulation_runner_tests
 gtest_discover_tests(
     simulation_runner_tests
     PROPERTIES LABELS "integration"
+)
+
+add_executable(trade_reporter_tests
+    test/trade_reporter_tests.cpp
+)
+
+target_link_libraries(trade_reporter_tests PRIVATE
+    trading_core
+    GTest::gtest_main
+)
+
+gtest_discover_tests(trade_reporter_tests
+    PROPERTIES LABELS "reporting"
+)
+
+add_test(
+    NAME ReportingCLI.EndToEnd
+    COMMAND ${CMAKE_COMMAND}
+        "-DENGINE=$<TARGET_FILE:trading_engine>"
+        "-DTEST_DIR=${CMAKE_CURRENT_BINARY_DIR}/reporting_cli"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/test/reporting_cli_test.cmake"
+)
+
+set_tests_properties(
+    ReportingCLI.EndToEnd
+    PROPERTIES
+        LABELS "reporting"
+        TIMEOUT 90
 )
 
 # Error functions for every compilation target
