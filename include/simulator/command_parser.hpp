@@ -13,6 +13,8 @@ namespace trading::simulator{
         Help,
         Exit,
         Simulate,
+        Best,
+        Book
     };
 
     struct Command{
@@ -22,6 +24,7 @@ namespace trading::simulator{
         Order order{};
         OrderId orderId{};
         std::size_t order_count{};
+        std::size_t depth{};
     };
 
     struct Parseresult{

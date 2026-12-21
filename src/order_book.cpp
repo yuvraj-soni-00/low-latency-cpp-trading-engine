@@ -182,5 +182,51 @@ namespace trading{
         }
         return true; 
     }
+
+    Orderbooksnapshot OrderBook::snapshot(std::size_t depth) const{
+        std::size_t bid_cap = std::min(bids_.size(), depth);
+        std::size_t ask_cap = std::min(asks_.size(), depth);
+
+        Orderbooksnapshot snap;
+        snap.bids.reserve(bid_cap);
+        snap.asks.reserve(ask_cap);
+
+        for (const auto& [price, list] : bids_){
+            if(bid_cap==0) break;
+            Quantity aq=0;
+            for (const auto& it : list){
+                if (it.quantity > std::numeric_limits<Quantity>::max() - aq){
+                    throw std::overflow_error("Order book quantity overflow");
+                };
+                aq+=it.quantity;
+            }
+            snap.bids.push_back({
+                .price = price,
+                .total_quantity = aq,
+                .order_count = list.size()
+            });
+            bid_cap--;
+        }
+
+        for (const auto& [price, list] : asks_){
+            if(ask_cap==0) break;
+            Quantity aq=0;
+            for (const auto& it : list){
+                if (it.quantity > std::numeric_limits<Quantity>::max() - aq){
+                    throw std::overflow_error("Order book quantity overflow");
+                };
+                aq+=it.quantity;
+            }
+            snap.asks.push_back({
+                .price = price,
+                .total_quantity = aq,
+                .order_count = list.size()
+            });
+
+            ask_cap--;
+        }
+
+        return snap;
+    }
 }
     

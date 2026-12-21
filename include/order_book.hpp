@@ -6,6 +6,10 @@
 #include <unordered_map>
 #include <optional>
 #include <cstddef>
+#include "order_book_snapshot.hpp"
+#include <limits>
+#include <algorithm>
+#include <stdexcept>
 
 namespace trading{
     class OrderBook{
@@ -47,6 +51,8 @@ namespace trading{
         bool reduce_order_quant(OrderId orderId, Quantity quant);
 
         friend class Engine;
+
+        Orderbooksnapshot snapshot(std::size_t depth) const;
 
     };
 };

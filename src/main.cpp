@@ -4,11 +4,13 @@
 #include "command_parser.hpp"
 #include "order_flow_generator.hpp"
 #include "simulation_runner.hpp"
+#include "order_book_reporter.hpp"
 #include "trade_reporter.hpp"
-
+#include "order_book_snapshot.hpp"
 using namespace trading::simulator;
 
 constexpr std::size_t MAX_SIMULATION_ORDERS = 1'000'000;
+constexpr std::size_t MAX_DEPTH = 100;
 
 int main(){
     trading::Engine engine;
@@ -16,6 +18,7 @@ int main(){
     OrderFlowGenerator generator{config};
     SimulationRunner runner{generator, engine};
     TradeReporter report(std::cout);
+    Orderbookreporter snap_report(std::cout);
 
     std::cout << "\n================================\n";
     std::cout << "     C++ TRADING SIMULATOR\n";
@@ -74,11 +77,40 @@ int main(){
                 report.report_simulation_result(res);
                 break;
             }
+            case Commandtype::Best:{
+                try{
+                   trading::Orderbooksnapshot snapshot = engine.order_book().snapshot(1);
+                   snap_report.report_best(snapshot);
+                }
+                catch (const std::overflow_error& e){
+                    std::cout<<e.what()<<std::endl;
+                    break;
+                }
+                break;
+            }
+            case Commandtype::Book:{
+                std::size_t depth = result.command.depth;
+                if (depth > MAX_DEPTH){
+                    std::cout<<"Book depth limit exceeded."<<std::endl;
+                    break;
+                }
+                try{
+                   trading::Orderbooksnapshot snapshot = engine.order_book().snapshot(depth);
+                   snap_report.report_snapshot(snapshot);
+                }
+                catch (const std::overflow_error& e){
+                    std::cout<<e.what()<<std::endl;
+                    break;
+                }
+                break;
+            }
             case Commandtype::Help:{
                 std::cout<<"\nAvailable commands: \n";
                 std::cout<<"BUY/SELL <ID> <Price> <Quantity>\n";
                 std::cout<<"CANCEL <ID>\n";
                 std::cout<<"SIMULATE <Order_Count> [SUMMARY|VERBOSE]\n";
+                std::cout<<"BEST\n";
+                std::cout<<"BOOK [DEPTH]\n";
                 std::cout<<"HELP\n";
                 std::cout<<"EXIT\n"<<std::endl;
                 break;

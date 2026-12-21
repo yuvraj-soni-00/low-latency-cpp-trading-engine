@@ -162,6 +162,41 @@ namespace trading::simulator{
             return result;
         }
 
+        if (action == "BOOK"){
+            std::string depth_string;
+            std::string extra;
+
+            std::size_t depth;
+
+            Parseresult result;
+            result.success=true;
+            result.command.commandtype = Commandtype::Book;
+
+            if (stream>>depth_string){
+                if(!parse_integer(depth_string, depth)){
+                    return make_error("Invalid argument");   
+                }
+                if (depth == 0) return make_error("Invalid depth");
+                result.command.depth = depth;
+            }
+            else result.command.depth = 5;
+            if (stream>>extra) return make_error("Too many arguments");
+
+            return result;
+        }
+
+        if (action == "BEST"){
+            std::string extra;
+
+            if (stream>>extra) return make_error("Too many arguments");
+
+            Parseresult result;
+            result.success = true;
+            result.command.commandtype = Commandtype::Best;
+
+            return result;
+        }
+
         return make_error("Invalid command");
     }
 }

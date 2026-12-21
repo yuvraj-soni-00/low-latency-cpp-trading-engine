@@ -60,6 +60,7 @@ add_library(trading_core STATIC
     src/simulator/order_flow_generator.cpp
     src/simulator/simulation_runner.cpp
     src/simulator/trade_reporter.cpp
+    src/simulator/order_book_reporter.cpp
 )
 target_include_directories(trading_core
     PUBLIC
