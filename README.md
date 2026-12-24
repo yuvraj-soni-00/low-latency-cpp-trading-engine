@@ -127,5 +127,9 @@ The order book and matching engine are planned components and have not yet been 
 Further development, testing and benchmark results will be documented as each phase is completed.
 
 ---
+## Performance Benchmarks
+
+See [Benchmark Methodology and Results](docs/benchmarks.md)
+for throughput, latency and Debug vs Release comparisons.
 
 *This project is being developed as a practical exploration of modern C++, low-latency systems and exchange infrastructure.*

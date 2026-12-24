@@ -77,6 +77,14 @@ target_link_libraries(trading_engine
     PRIVATE trading_core
 )
 
+add_executable(simulation_benchmark
+    benchmarks/simulation_benchmark.cpp
+)
+
+target_link_libraries(simulation_benchmark PRIVATE
+    trading_core
+)
+
 # Testing setup
 enable_testing()
 

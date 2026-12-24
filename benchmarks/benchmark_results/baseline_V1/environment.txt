@@ -1,0 +1,55 @@
+C++ Trading Engine | Baseline V1 | Environment
+================================================
+Metadata supplied on: 2026-12-24
+Exact benchmark execution timestamp: not recorded
+
+HARDWARE
+CPU: AMD Ryzen 7 7730U with Radeon Graphics
+Physical cores: 8
+Logical processors: 16
+Total physical memory (Windows-reported): 14,877,257,728 bytes
+Equivalent: 13.86 GiB (14.88 GB)
+CPU affinity, power mode, thermals, frequency and background load: not recorded
+
+SOFTWARE
+OS: Microsoft Windows 11 Home Single Language
+OS version: 10.0.26300
+OS build: 26300
+Compiler: GCC / g++ 15.2.0
+Distribution: MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r6
+CMake: 4.2.3
+Build generator: MinGW Makefiles (project build procedure)
+C++ standard: C++20 (project configuration; actual compile command not captured)
+
+CMAKE CACHE FLAGS (same values in debug and release caches)
+CMAKE_CXX_FLAGS:                 <empty>
+CMAKE_CXX_FLAGS_DEBUG:           -g
+CMAKE_CXX_FLAGS_RELEASE:         -O3 -DNDEBUG
+CMAKE_CXX_FLAGS_MINSIZEREL:      -Os -DNDEBUG
+CMAKE_CXX_FLAGS_RELWITHDEBINFO:  -O2 -g -DNDEBUG
+Note: Debug has no explicit optimization flag in the supplied cache values.
+Target-specific compiler/linker options and actual compile commands were not
+captured. The cache alone does not establish the complete effective flags.
+
+SOURCE PROVENANCE
+Base Git HEAD: 5ab73bd36186e446e672631b4fc423f2444381b8
+Working tree: DIRTY (at metadata collection)
+Git status --short:
+ M CMakeLists.txt
+ M include/simulator/simulation_runner.hpp
+ M src/simulator/simulation_runner.cpp
+ M src/simulator/trade_reporter.cpp
+?? benchmarks/benchmark_results/
+?? benchmarks/simulation_benchmark.cpp
+
+The benchmark source was untracked and core files were modified. HEAD alone
+cannot reproduce the tested source. Preserve the exact working tree or commit
+it and rerun the benchmark to establish a verifiable source revision. A later
+commit does not retroactively prove that its code generated these logs.
+
+ORIGINAL LOGS (SHA-256 of uploaded bytes)
+debug.txt:   768ed713632ebc83b5d4eea6b009297132681c630af0b8bca161c4e0b6c6a7f1
+release.txt: c3e1d074453808e285e857941df6fb34e5f95e978caf3abf0d94d68b5cf90307
+
+Metadata is user-reported; hardware and source revision were not independently
+inspected. The benchmark logs do not embed environment metadata.
