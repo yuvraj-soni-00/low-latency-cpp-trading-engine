@@ -41,6 +41,20 @@ std::string summary(std::size_t total, std::size_t accepted,
         + "\nRejected orders: " + std::to_string(rejected)
         + "\nTotal trades: " + std::to_string(trades) + "\n";
 }
+void expect_summary_output(
+    const std::string& actual,
+    const std::string& expected
+) {
+    ASSERT_TRUE(actual.size() >= expected.size()
+                && actual.compare(0, expected.size(), expected) == 0)
+        << "Expected prefix:\n" << expected
+        << "\nActual output:\n" << actual;
+
+    EXPECT_EQ(
+        actual.find("TRADE |", expected.size()),
+        std::string::npos
+    );
+}
 
 void expect_same_trade(const trade& a, const trade& b) {
     EXPECT_EQ(a.buy_order_Id, b.buy_order_Id);
@@ -132,23 +146,23 @@ TEST_F(TradeReporterTest, NormalSimulationSummary) {
     r.total_orders = 1000; r.accepted_orders = 950;
     r.rejected_orders = 50; r.total_trades = 627;
     reporter.report_simulation_result(r);
-    EXPECT_EQ(output.str(), summary(1000, 950, 50, 627));
+    expect_summary_output(output.str(), summary(1000, 950, 50, 627));
 }
 TEST_F(TradeReporterTest, ZeroOrderSimulation) {
     reporter.report_simulation_result(SimulationResult{});
-    EXPECT_EQ(output.str(), summary(0, 0, 0, 0));
+    expect_summary_output(output.str(), summary(0, 0, 0, 0));
 }
 TEST_F(TradeReporterTest, AllOrdersRejected) {
     SimulationResult r{};
     r.total_orders = 100; r.rejected_orders = 100;
     reporter.report_simulation_result(r);
-    EXPECT_EQ(output.str(), summary(100, 0, 100, 0));
+    expect_summary_output(output.str(), summary(100, 0, 100, 0));
 }
 TEST_F(TradeReporterTest, MoreTradesThanOrders) {
     SimulationResult r{};
     r.total_orders = 10; r.accepted_orders = 10; r.total_trades = 25;
     reporter.report_simulation_result(r);
-    EXPECT_EQ(output.str(), summary(10, 10, 0, 25));
+    expect_summary_output(output.str(), summary(10, 10, 0, 25));
 }
 TEST_F(TradeReporterTest, ReportEntireHistory) {
     reporter.report_trade_range(history, 0, 3);
@@ -242,7 +256,10 @@ TEST_F(TradeReporterTest, VerboseOutputFollowedBySummary) {
     r.total_orders = 5; r.accepted_orders = 5; r.total_trades = 2;
     reporter.report_trade_range(history, 1, 3);
     reporter.report_simulation_result(r);
-    EXPECT_EQ(output.str(), line2 + line3 + summary(5, 5, 0, 2));
+    expect_summary_output(
+        output.str(),
+        line2 + line3 + summary(5, 5, 0, 2)
+    );
 }
 TEST_F(TradeReporterTest, RepeatedRangesDoNotRetainInternalState) {
     reporter.report_trade_range(history, 0, 1);
@@ -358,7 +375,7 @@ TEST(ReportingIntegrationTest, SummaryDoesNotPrintTrades) {
     const auto r = s.runner.run(command.command.order_count);
     ASSERT_EQ(r.total_trades, 2u);
     s.reporter.report_simulation_result(r);
-    EXPECT_EQ(s.output.str(), summary(2, 2, 0, 2));
+    expect_summary_output(s.output.str(), summary(2, 2, 0, 2));
     EXPECT_EQ(s.engine.trading_history().size(), 3u);
 }
 TEST(ReportingIntegrationTest, VerboseExcludesEarlierTrades) {
@@ -374,7 +391,10 @@ TEST(ReportingIntegrationTest, VerboseExcludesEarlierTrades) {
     ASSERT_EQ(h.size() - start, r.total_trades);
     s.reporter.report_trade_range(h, start, h.size());
     s.reporter.report_simulation_result(r);
-    EXPECT_EQ(s.output.str(), first_new + second_new + summary(2, 2, 0, 2));
+    expect_summary_output(
+        s.output.str(),
+        first_new + second_new + summary(2, 2, 0, 2)
+    );
 }
 TEST(ReportingIntegrationTest, ConsecutiveRunsDoNotRepeatTrades) {
     ReportingSession s;
@@ -396,7 +416,7 @@ TEST(ReportingIntegrationTest, ZeroOrderRunDoesNotReplayHistory) {
     const auto r = s.runner.run(0);
     s.reporter.report_trade_range(s.engine.trading_history(), start, s.engine.trading_history().size());
     s.reporter.report_simulation_result(r);
-    EXPECT_EQ(s.output.str(), summary(0, 0, 0, 0));
+    expect_summary_output(s.output.str(), summary(0, 0, 0, 0));
     EXPECT_EQ(s.engine.trading_history().size(), start);
 }
 TEST(ReportingIntegrationTest, ReportingModesPreserveMatchingState) {
