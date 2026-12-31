@@ -1,0 +1,5 @@
+sequence,timestamp_ns,event,order_id,side,price,quantity
+1,1000,ADD,101,SELL,100,20
+2,2000,ADD,102,SELL,100,30
+3,3000,ADD,103,SELL,100,40
+4,4000,ADD,104,BUY,100,60

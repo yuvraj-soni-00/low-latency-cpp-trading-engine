@@ -196,6 +196,41 @@ namespace trading::simulator{
 
             return result;
         }
+        if (action == "REPLAY") {
+
+            std::string path;
+
+            std::getline(stream >> std::ws, path);
+
+            if (path.empty()) {
+                return make_error("Missing CSV file path");
+            }
+
+            // Remove trailing whitespace
+            path.erase(path.find_last_not_of(" \t\r\n") + 1);
+
+            // Support quoted file paths
+            if (path.front() == '"') {
+
+                if (path.size() < 2 || path.back() != '"') {
+                    return make_error("Invalid quoted file path");
+                }
+
+                path = path.substr(1, path.size() - 2);
+            }
+
+            if (path.empty() || path.find('"') != std::string::npos) {
+                return make_error("Invalid CSV file path");
+            }
+
+            Parseresult parsed{};
+
+            parsed.success = true;
+            parsed.command.commandtype = Commandtype::Replay;
+            parsed.command.file_path = path;
+
+            return parsed;
+        }
 
         return make_error("Invalid command");
     }

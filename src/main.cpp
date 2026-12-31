@@ -7,6 +7,12 @@
 #include "order_book_reporter.hpp"
 #include "trade_reporter.hpp"
 #include "order_book_snapshot.hpp"
+#include "csv_parser.hpp"
+#include "replay_runner.hpp"
+
+#include <chrono>
+#include <filesystem>
+#include <exception>
 using namespace trading::simulator;
 
 constexpr std::size_t MAX_SIMULATION_ORDERS = 1'000'000;
@@ -109,8 +115,9 @@ int main(){
                 std::cout<<"BUY/SELL <ID> <Price> <Quantity>\n";
                 std::cout<<"CANCEL <ID>\n";
                 std::cout<<"SIMULATE <Order_Count> [SUMMARY|VERBOSE]\n";
+                std::cout << "REPLAY <CSV_FILE_PATH> - Replay market events from CSV\n";
                 std::cout<<"BEST\n";
-                std::cout<<"BOOK [DEPTH]\n";
+                std::cout<<"BOOK [Depth]\n";
                 std::cout<<"HELP\n";
                 std::cout<<"EXIT\n"<<std::endl;
                 break;
@@ -118,6 +125,72 @@ int main(){
             case Commandtype::Exit:{
                 std::cout<<"Exiting simulator."<<std::endl;
                 return 0;
+            }
+            case Commandtype::Replay: {
+                using Clock = std::chrono::steady_clock;
+                using Milliseconds = std::chrono::duration<double, std::milli>;
+
+                bool replay_started = false;
+
+                try {
+
+                    const std::filesystem::path path(
+                        result.command.file_path
+                    );
+
+                    // Measure CSV loading and validation
+                    const auto parsing_start = Clock::now();
+                    CsvParser pr;
+
+                    auto events = pr.load_csv(path);
+
+                    const auto parsing_end = Clock::now();
+
+                    const Milliseconds parsing_duration =
+                        parsing_end - parsing_start;
+
+                    std::cout << "CSV loaded successfully.\n"
+                            << "Events loaded: " << events.size()
+                            << '\n';
+
+                    // Execute market replay
+                    trading::simulator::ReplayRunner replay_runner(engine);
+
+                    replay_started = true;
+
+                    auto replay_result = replay_runner.run(events);
+
+                    // Report replay statistics
+                    report.report_replay_result(replay_result);
+
+                    const Milliseconds replay_duration =
+                        replay_result.elapsed;
+
+                    const auto combined_duration =
+                        parsing_duration + replay_duration;
+
+                    std::cout << "\nReplay pipeline metrics:\n"
+                            << "CSV parsing time: "
+                            << parsing_duration.count() << " ms\n"
+
+                            << "Replay execution time: "
+                            << replay_duration.count() << " ms\n"
+
+                            << "Combined duration: "
+                            << combined_duration.count() << " ms\n";
+                }
+                catch (const std::exception& e) {
+
+                    std::cerr << "Replay failed: "
+                            << e.what() << '\n';
+
+                    if (replay_started) {
+                        std::cerr
+                            << "Warning: Engine state may have changed.\n";
+                    }
+                }
+
+                break;
             }
         }
 

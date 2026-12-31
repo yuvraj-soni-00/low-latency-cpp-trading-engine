@@ -61,6 +61,8 @@ add_library(trading_core STATIC
     src/simulator/simulation_runner.cpp
     src/simulator/trade_reporter.cpp
     src/simulator/order_book_reporter.cpp
+    src/simulator/csv_parser.cpp
+    src/simulator/replay_runner.cpp
 )
 target_include_directories(trading_core
     PUBLIC
@@ -190,6 +192,76 @@ set_tests_properties(
         LABELS "reporting"
         TIMEOUT 90
 )
+
+add_executable(phase4_tests test/phase4_tests.cpp)
+
+target_link_libraries(phase4_tests PRIVATE
+    trading_core
+    GTest::gtest_main
+)
+
+target_compile_features(phase4_tests PRIVATE cxx_std_20)
+
+target_include_directories(phase4_tests PRIVATE
+    include
+    include/simulator
+)
+
+target_compile_definitions(phase4_tests PRIVATE
+    "PHASE4_REPLAY_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/data/replay\""
+)
+
+include(GoogleTest)
+
+gtest_discover_tests(phase4_tests
+    TEST_PREFIX "Phase4."
+    PROPERTIES LABELS "phase4" TIMEOUT 30
+)
+
+set(phase4_source
+    "${CMAKE_CURRENT_SOURCE_DIR}/test/phase4_tests.cpp")
+
+set_property(DIRECTORY APPEND PROPERTY
+    CMAKE_CONFIGURE_DEPENDS "${phase4_source}")
+
+file(READ "${phase4_source}" phase4_content)
+
+foreach(kind IN ITEMS reporting book replay)
+
+    set(marker "/* PHASE4_CLI_${kind}_BEGIN")
+
+    string(FIND "${phase4_content}" "${marker}" start)
+    string(FIND "${phase4_content}"
+        "PHASE4_CLI_${kind}_END */" end)
+
+    if(start LESS 0 OR end LESS 0 OR end LESS start)
+        message(FATAL_ERROR "Missing CLI test: ${kind}")
+    endif()
+
+    string(LENGTH "${marker}" marker_length)
+    math(EXPR start "${start} + ${marker_length}")
+    math(EXPR length "${end} - ${start}")
+
+    string(SUBSTRING "${phase4_content}"
+        ${start} ${length} script)
+
+    set(script_path
+        "${CMAKE_CURRENT_BINARY_DIR}/phase4_${kind}_cli.cmake")
+
+    file(WRITE "${script_path}" "${script}")
+
+    add_test(NAME "Phase4.${kind}.CLI"
+        COMMAND ${CMAKE_COMMAND}
+        "-DENGINE=$<TARGET_FILE:trading_engine>"
+        "-DTEST_DIR=${CMAKE_CURRENT_BINARY_DIR}/phase4_cli_${kind}"
+        "-DDATA_DIR=${CMAKE_CURRENT_SOURCE_DIR}/data/replay"
+        -P "${script_path}"
+    )
+
+    set_tests_properties("Phase4.${kind}.CLI"
+        PROPERTIES LABELS "phase4" TIMEOUT 180)
+
+endforeach()
 
 # Error functions for every compilation target
 function(enable_project_warnings target_name)

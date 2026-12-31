@@ -221,3 +221,9 @@ Add a README link to `docs/benchmarks.md`. Preserve V1, even if subsequent runs 
 | Future | Price-level representation | — | — | — |
 
 Future rows are proposed experiments, not implemented optimizations or promised performance gains.
+
+## 13. Phase 4 market replay measurement
+
+The CSV replay pipeline added after the original V1 run reports loading/validation duration separately from event-processing duration. Replay throughput uses all ADD and CANCEL events as its denominator. ADD, CANCEL and trade rates share the total replay execution duration; they are not isolated operation benchmarks. The combined duration is the sum of the two measured stages, excluding intervening terminal reporting.
+
+The original V1 results above are synthetic simulation measurements only. No numeric replay performance baseline is claimed here, and the final Phase 4 revision should be benchmarked again before evaluating memory optimizations. Keep the original V1 logs and metadata unchanged and save the new measurements in a separate directory.

@@ -1,0 +1,7 @@
+sequence,timestamp_ns,event,order_id,side,price,quantity
+1,1000,ADD,101,BUY,100,50
+2,2000,ADD,102,SELL,105,30
+3,3000,ADD,103,BUY,105,20
+4,4000,CANCEL,101,,,
+5,5000,CANCEL,999,,,
+6,6000,ADD,104,BUY,105,15

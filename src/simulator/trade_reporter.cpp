@@ -79,5 +79,121 @@ namespace trading::simulator{
         for (auto i=s; i<e; i++)report_trade(history[i]);
         return;
     }
+
+    void TradeReporter::report_replay_result(const ReplayResult& result) const {
+
+        out_ << "Replay completed.\n"
+            << "Total events: " << result.total_events << '\n'
+            << "Total ADD events: " << result.total_adds << '\n'
+            << "Total CANCEL events: " << result.total_cancels << '\n';
+
+        // Order statistics
+
+        out_ << "\nAccepted orders: "
+            << result.accepted_orders << '\n'
+            << "Rejected orders: "
+            << result.rejected_orders << '\n';
+
+        if (result.total_adds == 0) {
+
+            out_ << "Acceptance rate: N/A\n";
+        }
+        else {
+
+            out_ << "Acceptance rate: "
+                << (static_cast<double>(result.accepted_orders)
+                    / result.total_adds) * 100.0
+                << "%\n";
+        }
+
+
+        // Cancellation statistics
+
+        out_ << "\nSuccessful cancellations: "
+            << result.successful_cancels << '\n'
+            << "Failed cancellations: "
+            << result.failed_cancels << '\n';
+
+        if (result.total_cancels == 0) {
+
+            out_ << "Cancellation success rate: N/A\n";
+        }
+        else {
+
+            out_ << "Cancellation success rate: "
+                << (static_cast<double>(result.successful_cancels)
+                    / result.total_cancels) * 100.0
+                << "%\n";
+        }
+
+
+        // Trade statistics
+
+        out_ << "\nTotal trades: "
+            << result.total_trades << '\n';
+
+        if (result.total_traded_volume) {
+
+            out_ << "Total traded volume: "
+                << *result.total_traded_volume << '\n';
+        }
+        else {
+
+            out_ << "Total traded volume: N/A\n";
+        }
+
+        if (result.total_trades == 0 ||
+            !result.total_traded_volume) {
+
+            out_ << "Average trade quantity: N/A\n";
+        }
+        else {
+
+            out_ << "Average trade quantity: "
+                << static_cast<double>(*result.total_traded_volume)
+                    / result.total_trades
+                << '\n';
+        }
+
+
+        // Performance statistics
+
+        const std::chrono::duration<double> seconds =
+            result.elapsed;
+
+        const std::chrono::duration<double, std::milli> ms =
+            result.elapsed;
+
+        out_ << "\nPerformance metrics:\n"
+            << "Execution time: "
+            << ms.count() << " ms\n";
+
+        if (result.elapsed.count() <= 0 ||
+            result.total_events == 0) {
+
+            out_ << "Event throughput: N/A\n"
+                << "ADD throughput: N/A\n"
+                << "CANCEL throughput: N/A\n"
+                << "Trade throughput: N/A\n";
+        }
+        else {
+
+            out_ << "Event throughput: "
+                << result.total_events / seconds.count()
+                << " events/sec\n"
+
+                << "ADD throughput: "
+                << result.total_adds / seconds.count()
+                << " orders/sec\n"
+
+                << "CANCEL throughput: "
+                << result.total_cancels / seconds.count()
+                << " cancels/sec\n"
+
+                << "Trade throughput: "
+                << result.total_trades / seconds.count()
+                << " trades/sec\n";
+        }
+    }
     
 }
